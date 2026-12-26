@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AssemblyName>Uninstall</AssemblyName>
+    <ApplicationIcon>..\FindIt.Desktop\app.ico</ApplicationIcon>
+    <Product>FindIt Uninstaller</Product>
+    <Description>Uninstalls FindIt using the Windows installation package.</Description>
+    <Version>0.5.0-beta.1</Version>
+  </PropertyGroup>
+</Project>

@@ -326,6 +326,14 @@ export function MainShellApp() {
     }
   };
 
+  const filteredFavorites = useMemo(() => {
+    const q = favFilter.trim().toLowerCase();
+    if (!q) return favorites;
+    return favorites.filter(
+      (f) => f.fileName.toLowerCase().includes(q) || f.displayPath.toLowerCase().includes(q)
+    );
+  }, [favorites, favFilter]);
+
   if (!settings.onboardingCompleted) {
     return (
       <OnboardingWizard
@@ -366,14 +374,6 @@ export function MainShellApp() {
       setHotkeyFeedback(err instanceof Error ? err.message : 'Shortcut test failed.');
     }
   };
-
-  const filteredFavorites = useMemo(() => {
-    const q = favFilter.trim().toLowerCase();
-    if (!q) return favorites;
-    return favorites.filter(
-      (f) => f.fileName.toLowerCase().includes(q) || f.displayPath.toLowerCase().includes(q)
-    );
-  }, [favorites, favFilter]);
 
   const navGroups: { label: string; items: { id: RouteId; label: string; icon: React.ReactNode }[] }[] = [
     {

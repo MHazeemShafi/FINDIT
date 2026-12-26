@@ -38,5 +38,8 @@
     <ProjectReference Include="..\FindIt.Indexing\FindIt.Indexing.csproj" />
     <ProjectReference Include="..\FindIt.Extraction\FindIt.Extraction.csproj" />
     <ProjectReference Include="..\FindIt.Search\FindIt.Search.csproj" />
+    <ProjectReference Include="..\FindIt.Uninstaller\FindIt.Uninstaller.csproj">
+      <ReferenceOutputAssembly>false</ReferenceOutputAssembly>
+    </ProjectReference>
   </ItemGroup>
 </Project>
