@@ -25,27 +25,30 @@ FindIt is a fast, local-first, open-source universal search application for Wind
 ## System Requirements
 
 - **Primary Platform:** Windows 11 (21H2+ / 22H2+ / 24H2+); Windows 10 compatibility is evaluated separately.
-- **.NET Runtime:** .NET 10 Desktop Runtime (`Microsoft.WindowsDesktop.App 10.0.x`).
-- **WebView2:** Microsoft Edge Evergreen WebView2 Runtime (pre-installed on Windows 11).
+- **.NET Runtime:** No separate .NET desktop runtime installation is required; the Windows installer and portable ZIP include the self-contained app.
+- **WebView2:** Microsoft Edge Evergreen WebView2 Runtime is required and is pre-installed on Windows 11. Windows 10 systems may need a separate install; get it from the [Evergreen WebView2 Runtime page](https://developer.microsoft.com/microsoft-edge/webview2/).
 
 ---
 
 ## Installation
 
 ### Standard Windows Installer
-1. Download `FindIt-win-Setup.exe` from [GitHub Releases](https://github.com/MHazeemShafi/findit/releases).
-2. Run `FindIt-win-Setup.exe` (installs per-user to `%LocalAppData%\FindIt` without requiring Administrator privileges).
-3. Complete the 7-step First-Run Setup Wizard.
+1. Download `FindIt-Setup.exe` from [GitHub Releases](https://github.com/MHazeemShafi/findit/releases).
+2. Run it to install per-user to `%LocalAppData%\Programs\FindIt`; no administrator privileges are required.
+3. Launch FindIt from its Start Menu shortcut and complete the 7-step First-Run Setup Wizard. The installer can also create an optional desktop shortcut.
+
+Release downloads include `SHA256SUMS.txt` for verifying the installer and portable ZIP.
 
 > **Note on Unsigned Releases:** Early alpha/beta builds (`0.5.0-beta.1`) are unsigned; Windows SmartScreen may show a prompt until code signing is configured for `v1.0.0`.
 
 ### Portable Edition
-1. Extract `FindIt-0.5.0-beta.1-win-x64-portable.zip` to any folder.
-2. Run `FindIt.exe` (`portable.flag` keeps settings and `index.db` inside `./Data/`).
+1. Download `FindIt-<version>-win-x64-portable.zip` from [GitHub Releases](https://github.com/MHazeemShafi/findit/releases) and extract it to a folder you can write to.
+2. Run `FindIt.exe`. The included `portable.flag` keeps settings and `index.db` in the `Data\` folder alongside the app.
 
 ### Uninstalling
-- Uninstall via **Windows Settings → Apps → Installed Apps → FindIt**.
-- Uninstalling removes the application and cleans up the `HKCU\...\Run\FindIt` startup entry while preserving your local index/settings in `%LocalAppData%\FindIt` unless you choose to remove them.
+- Uninstall the installed edition via **Windows Settings → Apps → Installed apps → FindIt** or its Start Menu uninstall shortcut. Uninstall also removes FindIt's startup entry.
+- During interactive uninstall, FindIt asks whether to permanently delete settings and index data in `%LocalAppData%\FindItData`; declining preserves it. Silent uninstall always preserves this data.
+- Portable data is stored in the extracted folder's `Data\` directory. Copy that directory elsewhere before deleting the portable folder if you want to keep the data.
 
 ---
 

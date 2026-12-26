@@ -38,33 +38,66 @@ jobs:
           dotnet build FindIt.sln -c Release --no-restore
           dotnet test FindIt.sln -c Release --no-build
 
-      - name: Publish win-x64
-        run: |
-          dotnet publish src/FindIt.Desktop/FindIt.Desktop.csproj -c Release -r win-x64 --self-contained false -o release/publish-win-x64
-          dotnet publish src/FindIt.Uninstaller/FindIt.Uninstaller.csproj -c Release -r win-x64 --self-contained false -o release/publish-win-x64
+      - name: Install Inno Setup 6.7.3
+        run: choco install innosetup --version=6.7.3 --allow-downgrade --yes --no-progress
 
-      - name: Install Velopack CLI & Package Installer + Portable ZIP
+      - name: Publish self-contained win-x64
         shell: pwsh
+        env:
+          RELEASE_TAG: ${{ github.ref_name }}
         run: |
-          $tag = "${{ github.ref_name }}"
-          $ver = $tag.TrimStart('v')
-          dotnet tool install --global vpk --version 1.2.161
-          vpk pack --packId FindIt --packVersion $ver --runtime win-x64 --packDir release/publish-win-x64 --mainExe FindIt.exe --icon src/FindIt.Desktop/app.ico --packTitle "FindIt" --packAuthors "FindIt Contributors" --shortcuts Desktop,StartMenuRoot --outputDir release/installer-win-x64
-
-          $portableDir = "release/portable-staging"
-          Copy-Item "release/publish-win-x64" $portableDir -Recurse
-          "FindIt Portable Mode" | Out-File "$portableDir/portable.flag" -Encoding utf8
-          Compress-Archive -Path "$portableDir/*" -DestinationPath "release/FindIt-$ver-win-x64-portable.zip"
-
-          $assets = @(
-            "release/installer-win-x64/FindIt-win-Setup.exe",
-            "release/FindIt-$ver-win-x64-portable.zip",
-            "release/installer-win-x64/FindIt-$ver-full.nupkg"
-          )
-          $sums = foreach ($a in $assets) {
-            "$((Get-FileHash $a -Algorithm SHA256).Hash.ToLowerInvariant())  $(Split-Path $a -Leaf)"
+          if ($env:RELEASE_TAG -notmatch '^v(.+)$') {
+            throw "Expected a version tag beginning with 'v'; got '$env:RELEASE_TAG'."
           }
-          $sums | Set-Content "release/SHA256SUMS.txt" -Encoding utf8
+          $version = $Matches[1]
+          $publishDir = "release/publish-win-x64"
+          if (Test-Path $publishDir) {
+            Remove-Item $publishDir -Recurse -Force
+          }
+          dotnet publish src/FindIt.Desktop/FindIt.Desktop.csproj -c Release -r win-x64 --self-contained true "-p:Version=$version" -o $publishDir
+
+      - name: Build installer, portable ZIP, and checksums
+        shell: pwsh
+        env:
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: |
+          if ($env:RELEASE_TAG -notmatch '^v(.+)$') {
+            throw "Expected a version tag beginning with 'v'; got '$env:RELEASE_TAG'."
+          }
+          $version = $Matches[1]
+          $setupPath = "release/FindIt-Setup.exe"
+          $portablePath = "release/FindIt-$version-win-x64-portable.zip"
+          $portableDir = "release/portable-staging"
+
+          $iscc = Join-Path ${env:ProgramFiles(x86)} "Inno Setup 6/ISCC.exe"
+          if (-not (Test-Path $iscc)) {
+            throw "Inno Setup compiler was not found at '$iscc'."
+          }
+          if (Test-Path $setupPath) {
+            Remove-Item $setupPath -Force
+          }
+          & $iscc "/DFindItVersion=$version" "installer/FindIt.iss"
+          if ($LASTEXITCODE -ne 0) {
+            throw "Inno Setup failed with exit code $LASTEXITCODE."
+          }
+
+          if (Test-Path $portableDir) {
+            Remove-Item $portableDir -Recurse -Force
+          }
+          New-Item -ItemType Directory -Path $portableDir | Out-Null
+          Copy-Item -Path "release/publish-win-x64/*" -Destination $portableDir -Recurse -Force
+          Set-Content -Path "$portableDir/portable.flag" -Value "FindIt Portable Mode" -NoNewline -Encoding ascii
+          Compress-Archive -Path "$portableDir/*" -DestinationPath $portablePath -Force
+
+          $assets = @($setupPath, $portablePath)
+          $checksums = foreach ($asset in $assets) {
+            if (-not (Test-Path $asset)) {
+              throw "Expected release asset '$asset' was not created."
+            }
+            $file = Get-Item $asset
+            "$((Get-FileHash $file.FullName -Algorithm SHA256).Hash.ToLowerInvariant())  $($file.Name)"
+          }
+          $checksums | Set-Content -Path "release/SHA256SUMS.txt" -Encoding ascii
 
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v2
@@ -72,11 +105,13 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
           files: |
-            release/installer-win-x64/FindIt-win-Setup.exe
+            release/FindIt-Setup.exe
             release/FindIt-*-win-x64-portable.zip
-            release/installer-win-x64/FindIt-*-full.nupkg
-            release/installer-win-x64/RELEASES
-            release/installer-win-x64/releases.win.json
-            release/installer-win-x64/assets.win.json
             release/SHA256SUMS.txt
           generate_release_notes: true
+          body: |
+            ### Install
+            Download and run `FindIt-Setup.exe`. It installs per-user without administrator privileges.
+
+            ### Uninstall
+            Use **Windows Settings → Apps → Installed apps → FindIt**. The installer asks whether to delete `%LocalAppData%\FindItData`; declining keeps your settings and index. Silent uninstall preserves this data.
