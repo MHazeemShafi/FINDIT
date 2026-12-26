@@ -15,6 +15,7 @@ $programsPath = [Environment]::GetFolderPath('Programs')
 $desktopPath = [Environment]::GetFolderPath('Desktop')
 $startMenuGroup = Join-Path $programsPath 'FindIt'
 $startMenuShortcut = Join-Path $startMenuGroup 'FindIt.lnk'
+$uninstallShortcut = Join-Path $startMenuGroup 'Uninstall FindIt.lnk'
 $desktopShortcut = Join-Path $desktopPath 'FindIt.lnk'
 
 function Get-FindItUninstallEntries {
@@ -266,6 +267,9 @@ try {
     if ((Test-Path -LiteralPath $startMenuShortcut) -or (Test-Path -LiteralPath $desktopShortcut)) {
         throw 'One or more FindIt shortcuts remain after uninstall.'
     }
+    if (Test-Path -LiteralPath $uninstallShortcut) {
+        throw "The FindIt uninstall shortcut remains after uninstall at '$uninstallShortcut'."
+    }
     if (-not (Test-Path -LiteralPath $sentinelPath -PathType Leaf) -or
         [IO.File]::ReadAllText($sentinelPath) -cne $sentinelContent) {
         throw 'The test data sentinel did not survive silent uninstall.'
@@ -275,6 +279,7 @@ try {
 }
 finally {
     Remove-TestShortcut -Path $startMenuShortcut -ExpectedTarget $installExe
+    Remove-TestShortcut -Path $uninstallShortcut -ExpectedTarget $uninstallerPath
     Remove-TestShortcut -Path $desktopShortcut -ExpectedTarget $installExe
     if ((Test-Path -LiteralPath $startMenuGroup -PathType Container) -and
         @(Get-ChildItem -LiteralPath $startMenuGroup -Force).Count -eq 0) {
