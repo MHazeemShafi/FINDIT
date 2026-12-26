@@ -99,6 +99,10 @@ jobs:
           }
           $checksums | Set-Content -Path "release/SHA256SUMS.txt" -Encoding ascii
 
+      - name: Smoke-test Windows installer
+        shell: pwsh
+        run: .\.github\scripts\test-installer.ps1 -InstallerPath release\FindIt-Setup.exe
+
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v2
         env:
