@@ -1,0 +1,13 @@
+<Window x:Class="FindIt.Poc.Host.FloatingPocWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="FindIt PoC"
+        Width="700"
+        Height="142"
+        WindowStyle="None"
+        ResizeMode="NoResize"
+        ShowInTaskbar="False"
+        Topmost="True"
+        Background="Transparent">
+    <Grid x:Name="RootGrid" Background="Transparent" />
+</Window>

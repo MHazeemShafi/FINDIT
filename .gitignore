@@ -1,0 +1,47 @@
+# Build artifacts
+bin/
+obj/
+out/
+dist/
+ui-dist/
+release/
+*.user
+*.suo
+*.cache
+*.tsbuildinfo
+
+# Node / Frontend
+node_modules/
+.vite/
+npm-debug.log*
+
+# IDEs & OS & Agent tooling
+.agent/
+.vs/
+.vscode/
+.idea/
+Thumbs.db
+Desktop.ini
+
+# Local databases, user data, logs & temp files
+*.db
+*.db-wal
+*.db-shm
+*.db.bak
+*.db.corrupt.*
+*.log
+Data/
+logs/
+settings.json
+config-backup.json
+portable.flag
+*.tmp
+*.temp
+
+# Private config & secrets
+.env
+.env.*
+*.pfx
+*.snk
+*.key
+secrets.json

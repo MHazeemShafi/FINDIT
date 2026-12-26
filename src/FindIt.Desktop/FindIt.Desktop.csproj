@@ -1,0 +1,41 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>app.ico</ApplicationIcon>
+    <AssemblyName>FindIt</AssemblyName>
+    <AssemblyTitle>FindIt</AssemblyTitle>
+    <Product>FindIt</Product>
+    <Description>Find anything. Anywhere on your PC. Fast, private, local-first Windows search.</Description>
+    <Version>0.5.0-beta.1</Version>
+    <Authors>FindIt Contributors</Authors>
+    <Copyright>MIT License</Copyright>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.3240.44" />
+    <PackageReference Include="Velopack" Version="1.2.161" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Content Include="..\FindIt.UI\dist\**\*">
+      <Link>ui-dist\%(RecursiveDir)%(Filename)%(Extension)</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+    </Content>
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\FindIt.Core\FindIt.Core.csproj" />
+    <ProjectReference Include="..\FindIt.Windows\FindIt.Windows.csproj" />
+    <ProjectReference Include="..\FindIt.Storage\FindIt.Storage.csproj" />
+    <ProjectReference Include="..\FindIt.Indexing\FindIt.Indexing.csproj" />
+    <ProjectReference Include="..\FindIt.Extraction\FindIt.Extraction.csproj" />
+    <ProjectReference Include="..\FindIt.Search\FindIt.Search.csproj" />
+  </ItemGroup>
+</Project>
