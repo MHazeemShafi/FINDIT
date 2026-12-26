@@ -28,3 +28,8 @@ Implemented only Task 2: update the tag-triggered Windows release workflow and R
 - Confirmed the README's installed and portable data paths match `AppPaths` and the Inno Setup uninstall behavior.
 - The .NET test suite and the GitHub-hosted workflow were not run locally. The CI workflow retains its existing .NET build/test steps; Chocolatey installation of Inno Setup is therefore not exercised here, although the local 6.7.3 compiler succeeded.
 - The UI build's chunk-size warning remains; it does not fail the build.
+
+## Review Round 1
+
+- Corrected the README privacy summary to use `%LocalAppData%\FindItData\` for installed user data while retaining `Data\` for Portable mode.
+- Command: `git diff --check` - passed after the README correction, and passed again after this report update.

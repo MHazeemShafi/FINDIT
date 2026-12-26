@@ -18,7 +18,7 @@ FindIt is a fast, local-first, open-source universal search application for Wind
   - **Documents:** `.pdf` (PdfPig), `.docx`, `.pptx`, `.xlsx` (Open XML SDK).
   - **Images:** Filename and metadata indexing (`.png`, `.jpg`, `.jpeg`, `.webp`, `.gif`, `.svg`); OCR is postponed.
 - **Compact & Expanded Previews:** Press `Ctrl + P` to toggle Compact Preview or `Ctrl + Shift + P` for Expanded Preview with match navigation. All previews render as safe plain text—never executing scripts or macros.
-- **Local-First Privacy:** Everything stays in `%LocalAppData%\FindIt\` (or `./Data/` in Portable mode). Original files are accessed read-only.
+- **Local-First Privacy:** User data stays in `%LocalAppData%\FindItData\` (or `Data\` in Portable mode). Original files are accessed read-only.
 
 ---
 
