@@ -1,0 +1,81 @@
+name: Release FindIt
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  release-win-x64:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Setup .NET 10
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Install UI dependencies & audit
+        working-directory: src/FindIt.UI
+        run: |
+          npm ci
+          npm audit --audit-level=high
+          npm run build
+
+      - name: Restore, Build & Test .NET Solution
+        run: |
+          dotnet restore FindIt.sln
+          dotnet list FindIt.sln package --include-transitive --vulnerable
+          dotnet build FindIt.sln -c Release --no-restore
+          dotnet test FindIt.sln -c Release --no-build
+
+      - name: Publish win-x64
+        run: |
+          dotnet publish src/FindIt.Desktop/FindIt.Desktop.csproj -c Release -r win-x64 --self-contained false -o release/publish-win-x64
+
+      - name: Install Velopack CLI & Package Installer + Portable ZIP
+        shell: pwsh
+        run: |
+          $tag = "${{ github.ref_name }}"
+          $ver = $tag.TrimStart('v')
+          dotnet tool install --global vpk --version 1.2.161
+          vpk pack --packId FindIt --packVersion $ver --runtime win-x64 --packDir release/publish-win-x64 --mainExe FindIt.exe --icon src/FindIt.Desktop/app.ico --packTitle "FindIt" --packAuthors "FindIt Contributors" --shortcuts Desktop,StartMenuRoot --outputDir release/installer-win-x64
+
+          $portableDir = "release/portable-staging"
+          Copy-Item "release/publish-win-x64" $portableDir -Recurse
+          "FindIt Portable Mode" | Out-File "$portableDir/portable.flag" -Encoding utf8
+          Compress-Archive -Path "$portableDir/*" -DestinationPath "release/FindIt-$ver-win-x64-portable.zip"
+
+          $assets = @(
+            "release/installer-win-x64/FindIt-win-Setup.exe",
+            "release/FindIt-$ver-win-x64-portable.zip",
+            "release/installer-win-x64/FindIt-$ver-full.nupkg"
+          )
+          $sums = foreach ($a in $assets) {
+            "$((Get-FileHash $a -Algorithm SHA256).Hash.ToLowerInvariant())  $(Split-Path $a -Leaf)"
+          }
+          $sums | Set-Content "release/SHA256SUMS.txt" -Encoding utf8
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          files: |
+            release/installer-win-x64/FindIt-win-Setup.exe
+            release/FindIt-*-win-x64-portable.zip
+            release/installer-win-x64/FindIt-*-full.nupkg
+            release/installer-win-x64/RELEASES
+            release/installer-win-x64/releases.win.json
+            release/installer-win-x64/assets.win.json
+            release/SHA256SUMS.txt
+          generate_release_notes: true

@@ -19,12 +19,6 @@ namespace FindIt.Desktop;
 
 public partial class App : System.Windows.Application
 {
-    static App()
-    {
-        VelopackApp.Build()
-            .OnBeforeUninstallFastCallback(_ => StartupManager.RemoveStartupRegistryEntry())
-            .Run();
-    }
     private DiagnosticLogger? _logger;
     private SingleInstanceManager? _singleInstance;
     private SettingsStore? _settingsStore;

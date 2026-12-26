@@ -29,9 +29,11 @@ public static class AppPaths
 
     private static string ResolveDataDirectory()
     {
+        // Keep user data separate from Velopack's %LocalAppData%\FindIt installation directory
+        // so uninstalling the app preserves index.db, settings, and favorites unless explicitly deleted.
         var dir = IsPortableMode
             ? Path.Combine(AppContext.BaseDirectory, "Data")
-            : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "FindIt");
+            : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "FindItData");
         Directory.CreateDirectory(dir);
         return dir;
     }
