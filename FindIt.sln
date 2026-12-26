@@ -22,8 +22,6 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "FindIt.Search", "src\FindIt
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "FindIt.Search.Tests", "tests\FindIt.Search.Tests\FindIt.Search.Tests.csproj", "{A1B2C3D4-1111-4000-8000-000000000010}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "FindIt.Uninstaller", "src\FindIt.Uninstaller\FindIt.Uninstaller.csproj", "{A1B2C3D4-1111-4000-8000-000000000011}"
-EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
